@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Warriors - Eco Week 模擬器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-green: #61b15a;
+            --card-white: #ffffff;
+            --main-green: #2ecc71;
+            --dark-green: #27ae60;
+            --text-dark: #2c3e50;
+            --text-muted: #7f8c8d;
+            --soft-bg: #f7fbf7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-green);
+            color: var(--text-dark);
+            padding: 25px 15px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+        }
+
+        /* 標題與風格 Logo */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* 頂部數據三卡片 (比照 App 樣式) */
+        .dash-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .dash-card {
+            background: var(--card-white);
+            border-radius: 16px;
+            padding: 16px 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .dash-card h3 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .dash-card .val {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--bg-green);
+        }
+
+        /* 主容器區塊 */
+        .main-card {
+            background: var(--card-white);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: var(--bg-green);
+        }
+
+        /* 集章卡印章區 (Stamp Card) */
+        .stamp-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .stamp-box {
+            aspect-ratio: 1;
+            background: var(--soft-bg);
+            border: 2px dashed #d0e6d0;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: #bdc3c7;
+            transition: all 0.3s ease;
+        }
+
+        .stamp-box span {
+            font-size: 0.72rem;
+            margin-top: 4px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stamp-box.active {
+            border-style: solid;
+            border-color: var(--bg-green);
+            background: #eafaf1;
+            color: var(--bg-green);
+            transform: scale(1.03);
+        }
+
+        .stamp-box.active span {
+            color: var(--bg-green);
+        }
+
+        /* 任務列表 */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            background: var(--soft-bg);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .task-info h4 {
+            font-size: 1rem;
+            color: var(--text-dark);
+            margin-bottom: 3px;
+        }
+
+        .task-info p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* 綠色可愛按鈕 */
+        .btn {
+            background: var(--bg-green);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 10px rgba(97, 177, 90, 0.3);
+        }
+
+        .btn:hover {
+            background: var(--dark-green);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            background: #e0e0e0;
+            color: #a0a0a0;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--bg-green);
+            font-size: 1.1rem;
+            padding: 16px;
+            border-radius: 16px;
+            margin-top: 10px;
+        }
+
+        /* 彈窗樣式 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            text-align: center;
+            max-width: 340px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .modal-card h3 {
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .modal-card p {
+            color: var(--bg-green);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        #qrcode {
+            background: white;
+            padding: 12px;
+            border-radius: 16px;
+            display: inline-block;
+            margin-bottom: 15px;
+            border: 2px solid var(--soft-bg);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>eco warriors</h1>
+        <p>Eco Week 綠色校園活動體驗與模擬器</p>
+    </header>
+
+    <div class="dash-grid">
+        <div class="dash-card">
+            <h3>收集印章</h3>
+            <div class="val" id="stampVal">0 / 4</div>
+        </div>
+        <div class="dash-card">
+            <h3>節省電量</h3>
+            <div class="val" id="carbonVal">0.00</div>
+        </div>
+        <div class="dash-card">
+            <h3>賺取碳幣</h3>
+            <div class="val" id="coinVal">+0.0</div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <div class="section-title">
+            <i class="fa-solid fa-stamp"></i> GAME BOOTH STAMP CARD (印章卡)
+        </div>
+        <div class="stamp-grid">
+            <div class="stamp-box" id="s1"><i class="fa-solid fa-sun"></i><span>問答</span></div>
+            <div class="stamp-box" id="s2"><i class="fa-solid fa-bicycle"></i><span>單車</span></div>
+            <div class="stamp-box" id="s3"><i class="fa-solid fa-puzzle-piece"></i><span>解謎</span></div>
+            <div class="stamp-box" id="s4"><i class="fa-solid fa-masks-theater"></i><span>劇展</span></div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <div class="section-title">
+            <i class="fa-solid fa-list-check"></i> Eco-Friendly Week 活動任務
+        </div>
+        <div class="task-list">
+            <div class="task-item">
+                <div class="task-info">
+                    <h4>1. Morning Quiz 晨間問答</h4>
+                    <p>線上問答，答對為班級與個人贏取碳幣</p>
+                </div>
+                <button class="btn" id="b1" onclick="doTask('quiz', 15, 0.005, 1)">完成 (+15)</button>
+            </div>
+            <div class="task-item">
+                <div class="task-info">
+                    <h4>2. 發電單車體驗</h4>
+                    <p>踩踏單車 1 分鐘回收人體動能</p>
+                </div>
+                <button class="btn" id="b2" onclick="doTask('bike', 25, 0.012, 2)">完成 (+25)</button>
+            </div>
+            <div class="task-item">
+                <div class="task-info">
+                    <h4>3. 電器節能解謎</h4>
+                    <p>攤位遊戲：找出並關閉浪費電力的設備</p>
+                </div>
+                <button class="btn" id="b3" onclick="doTask('game', 10, 0.003, 3)">完成 (+10)</button>
+            </div>
+            <div class="task-item">
+                <div class="task-info">
+                    <h4>4. Big Day 劇展簽到</h4>
+                    <p>觀賞永續劇展並完成簽到</p>
+                </div>
+                <button class="btn" id="b4" onclick="doTask('drama', 20, 0.008, 4)">完成 (+20)</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn btn-submit" onclick="showQR()">
+        <i class="fa-solid fa-qrcode"></i> 確認提交，領取碳幣！
+    </button>
+</div>
+
+<div class="modal-overlay" id="qrModal">
+    <div class="modal-card">
+        <h3>🎉 獎勵發放成功</h3>
+        <p id="modalCoinText">+0.0 $CARBON</p>
+        <div id="qrcode"></div>
+        <p style="font-size: 0.8rem; color: #7f8c8d; font-weight: normal; margin-bottom: 15px;">
+            對準二維碼，自動記錄數據並兌換獎勵
+        </p>
+        <button class="btn" style="width:100%; background:#7f8c8d;" onclick="closeQR()">關閉</button>
+    </div>
+</div>
+
+<script>
+    let stamps = 0;
+    let coins = 0;
+    let kwh = 0;
+    const taskState = { quiz: false, bike: false, game: false, drama: false };
+
+    function doTask(type, coinReward, kwhReward, idx) {
+        if (taskState[type]) return;
+
+        taskState[type] = true;
+        stamps++;
+        coins += coinReward;
+        kwh += kwhReward;
+
+        // 更新 UI
+        document.getElementById("stampVal").innerText = `${stamps} / 4`;
+        document.getElementById("coinVal").innerText = `+${coins.toFixed(1)}`;
+        document.getElementById("carbonVal").innerText = kwh.toFixed(2);
+
+        // 印章卡亮起
+        const box = document.getElementById(`s${idx}`);
+        if (box) {
+            box.classList.add("active");
+            box.querySelector("i").className = "fa-solid fa-circle-check";
+        }
+
+        // 按鈕狀態變更
+        const btn = document.getElementById(`b${idx}`);
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "已完成 ✓";
+        }
+    }
+
+    function showQR() {
+        if (coins === 0) {
+            alert("請先完成上方活動任務，累積印章與碳幣喔！");
+            return;
+        }
+
+        const sessionId = "ECO-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+
+        const sessionData = {
+            "bike_id": "ECO-WARRIORS",
+            "session_id": sessionId,
+            "duration_sec": stamps * 60,
+            "kwh_saved": parseFloat(kwh.toFixed(4)),
+            "coins": parseFloat(coins.toFixed(1))
+        };
+
+        const jsonString = JSON.stringify(sessionData);
+
+        const qrContainer = document.getElementById("qrcode");
+        qrContainer.innerHTML = "";
+
+        new QRCode(qrContainer, {
+            text: jsonString,
+            width: 180,
+            height: 180,
+            colorDark: "#2c3e50",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        document.getElementById("modalCoinText").innerText = `+${coins.toFixed(1)} $CARBON`;
+        document.getElementById("qrModal").style.display = "flex";
+    }
+
+    function closeQR() {
+        document.getElementById("qrModal").style.display = "none";
+    }
+</script>
+
+</body>
+</html>
